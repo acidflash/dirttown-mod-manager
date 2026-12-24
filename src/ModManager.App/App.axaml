@@ -1,0 +1,81 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="ModManager.App.App" RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Ground" Color="#1C1A17" />
+          <SolidColorBrush x:Key="Side" Color="#151411" />
+          <SolidColorBrush x:Key="Raised" Color="#282521" />
+          <SolidColorBrush x:Key="Line" Color="#3B3731" />
+          <SolidColorBrush x:Key="Ink" Color="#F3EFE8" />
+          <SolidColorBrush x:Key="Muted" Color="#ABA497" />
+          <SolidColorBrush x:Key="Bad" Color="#F08A7E" />
+          <SolidColorBrush x:Key="Warn" Color="#E9B44C" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Ground" Color="#F7F5F1" />
+          <SolidColorBrush x:Key="Side" Color="#ECE8E1" />
+          <SolidColorBrush x:Key="Raised" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Line" Color="#D9D3C8" />
+          <SolidColorBrush x:Key="Ink" Color="#25221D" />
+          <SolidColorBrush x:Key="Muted" Color="#6A6357" />
+          <SolidColorBrush x:Key="Bad" Color="#B0382B" />
+          <SolidColorBrush x:Key="Warn" Color="#8A5A00" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <SolidColorBrush x:Key="Signal" Color="#F2B632" />
+      <SolidColorBrush x:Key="OnSignal" Color="#1C1A17" />
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#D99A17" />
+        <ColorPaletteResources x:Key="Light" Accent="#A86E00" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource Ground}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+      <Setter Property="FontFamily" Value="fonts:Inter#Inter, $Default" />
+    </Style>
+    <Style Selector="TextBlock.h1"><Setter Property="FontSize" Value="24" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="TextBlock.h2"><Setter Property="FontSize" Value="15" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource Muted}" /></Style>
+    <Style Selector="TextBlock.body"><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="LineHeight" Value="21" /><Setter Property="MaxWidth" Value="620" /><Setter Property="HorizontalAlignment" Value="Left" /></Style>
+
+    <Style Selector="Button">
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="RenderTransform" Value="none" />
+      <Setter Property="Transitions">
+        <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12" Easing="CubicEaseOut" /></Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button:pressed"><Setter Property="RenderTransform" Value="scale(0.97)" /></Style>
+    <Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter, Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Signal}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnSignal}" />
+    </Style>
+    <Style Selector="Button.primary"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="Button.primary:pointerover"><Setter Property="Opacity" Value="0.92" /></Style>
+    <Style Selector="Button:disabled"><Setter Property="Opacity" Value="0.45" /></Style>
+    <Style Selector="Button.quiet"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="Button.danger /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource Bad}" /></Style>
+
+    <Style Selector="ListBox.nav"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="ListBox.nav ListBoxItem"><Setter Property="Padding" Value="14,10" /><Setter Property="CornerRadius" Value="6" /><Setter Property="Margin" Value="0,1" /></Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource Raised}" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+
+    <Style Selector="Border.list"><Setter Property="Background" Value="{DynamicResource Raised}" /><Setter Property="CornerRadius" Value="8" /><Setter Property="BorderBrush" Value="{DynamicResource Line}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="ClipToBounds" Value="True" /></Style>
+    <Style Selector="Border.row"><Setter Property="Padding" Value="18,13" /><Setter Property="BorderBrush" Value="{DynamicResource Line}" /><Setter Property="BorderThickness" Value="0,0,0,1" /></Style>
+    <Style Selector="TextBlock.Error"><Setter Property="Foreground" Value="{DynamicResource Bad}" /></Style>
+    <Style Selector="TextBlock.Warning"><Setter Property="Foreground" Value="{DynamicResource Warn}" /></Style>
+  </Application.Styles>
+</Application>

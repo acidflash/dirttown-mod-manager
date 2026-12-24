@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>DirtTownModManager</AssemblyName>
+    <RootNamespace>ModManager.App</RootNamespace>
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Nexus med personlig API-nyckel är bara för eget bruk och får ALDRIG vara default: ett direkt publish ska aldrig shippa den.
+         docker/package.sh full sätter true explicit; no-nexus sätter false. -->
+    <NexusPersonalKey>false</NexusPersonalKey>
+    <UpdateUrl></UpdateUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ModManager.Tests" />
+    <AssemblyMetadata Include="NexusPersonalKey" Value="$(NexusPersonalKey)" />
+    <AssemblyMetadata Include="UpdateUrl" Value="$(UpdateUrl)" />
+    <AvaloniaResource Include="Assets/**" />
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <ProjectReference Include="../ModManager.Core/ModManager.Core.csproj" />
+  </ItemGroup>
+</Project>

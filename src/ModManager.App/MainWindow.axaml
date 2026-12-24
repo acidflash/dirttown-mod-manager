@@ -1,0 +1,292 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:a="using:ModManager.App"
+        x:Class="ModManager.App.MainWindow" x:DataType="a:MainViewModel"
+        Title="Dirt Town Mod Manager" Icon="/Assets/app.ico" Width="1040" Height="700" MinWidth="760" MinHeight="480"
+        DragDrop.AllowDrop="True">
+  <Panel>
+    <Grid ColumnDefinitions="208,*" IsEnabled="{Binding Dialog, Converter={x:Static ObjectConverters.IsNull}}">
+      <Border Background="{DynamicResource Side}" Padding="12,20,12,14">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="Dirt Town&#10;Mod Manager" FontSize="17" FontWeight="Bold" LineHeight="21" Margin="14,0,0,18" />
+          <Button DockPanel.Dock="Bottom" Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="14,11"
+                  Command="{Binding PlayCommand}" Content="{Binding T[play]}" />
+          <ListBox Classes="nav" ItemsSource="{Binding Pages}" SelectedItem="{Binding Current}" IsEnabled="{Binding !NeedsSetup}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="a:NavItem"><DockPanel>
+                <Border DockPanel.Dock="Right" IsVisible="{Binding Count}" Background="{DynamicResource Signal}" CornerRadius="9" MinWidth="18" Height="18" Padding="5,0">
+                  <TextBlock Text="{Binding Count}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource OnSignal}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="{Binding Title}" />
+              </DockPanel></DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+
+      <DockPanel Grid.Column="1">
+        <ProgressBar DockPanel.Dock="Top" IsIndeterminate="{Binding Busy}" Opacity="{Binding Busy, Converter={x:Static a:MainWindow.Visible}}" Height="3" MinHeight="3" CornerRadius="0" />
+        <Border DockPanel.Dock="Top" IsVisible="{Binding NewVersion, Converter={x:Static ObjectConverters.IsNotNull}}" Background="{DynamicResource Raised}" Padding="28,10">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Command="{Binding ApplyUpdateCommand}" Content="{Binding T[update.install]}" />
+            <TextBlock VerticalAlignment="Center" Text="{Binding UpdateText}" />
+          </DockPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}"
+                Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="28,12">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="quiet" Command="{Binding ClearMessageCommand}" Content="{Binding T[close]}" />
+            <TextBlock x:Name="MessageText" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,16,0" Text="{Binding Message}" Classes.Error="{Binding MessageIsError}"
+                       AutomationProperties.LiveSetting="Polite" />
+          </DockPanel>
+        </Border>
+
+        <Panel Margin="28,22,28,22">
+          <!-- Första start -->
+          <StackPanel IsVisible="{Binding NeedsSetup}" Spacing="14" MaxWidth="620" HorizontalAlignment="Left" VerticalAlignment="Center">
+            <TextBlock Classes="h1" Text="{Binding T[setup.title]}" />
+            <TextBlock Classes="h2" Text="{Binding T[setup.game]}" Margin="0,10,0,0" />
+            <TextBlock Classes="muted body" Text="{Binding GameFolder}" IsVisible="{Binding HasGame}" />
+            <TextBlock Classes="muted body" Text="{Binding T[setup.gameMissing]}" IsVisible="{Binding NeedsGame}" />
+            <Button x:Name="PickGame" Classes="primary" Command="{Binding ChooseGameCommand}" Content="{Binding T[setup.pick]}" IsVisible="{Binding NeedsGame}" />
+            <TextBlock Classes="h2" Text="{Binding T[setup.loader]}" Margin="0,10,0,0" />
+            <TextBlock Classes="muted body" Text="{Binding T[setup.loaderText]}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasGame}">
+              <Button x:Name="SetupInstall" Classes="primary" Command="{Binding InstallLoaderCommand}" Content="{Binding T[setup.install]}" />
+              <Button Classes="quiet" Command="{Binding SkipSetupCommand}" Content="{Binding T[setup.skip]}" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Moddar -->
+          <DockPanel IsVisible="{Binding OnMods}">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10" Margin="0,0,0,16">
+              <StackPanel>
+                <TextBlock Classes="h1" Text="{Binding T[nav.mods]}" />
+                <TextBlock Classes="muted" Text="{Binding CountText}" IsVisible="{Binding !NoMods}" />
+              </StackPanel>
+              <TextBox x:Name="SearchBox" Grid.Column="1" Width="170" VerticalAlignment="Center" PlaceholderText="{Binding T[mods.search]}" Text="{Binding Search}" IsVisible="{Binding !NoMods}" />
+              <Button Grid.Column="2" VerticalAlignment="Center" Command="{Binding CheckUpdatesCommand}" Content="{Binding T[nexus.check]}" IsVisible="{Binding CanCheckUpdates}" />
+              <Button Grid.Column="3" Classes="primary" VerticalAlignment="Center" Command="{Binding AddModsCommand}" Content="{Binding T[mods.add]}" />
+            </Grid>
+            <TextBlock DockPanel.Dock="Bottom" Classes="muted" FontSize="12" Margin="0,12,0,0" TextWrapping="Wrap" Text="{Binding T[mods.multiplayer]}" IsVisible="{Binding !NoMods}" />
+            <Panel>
+              <StackPanel IsVisible="{Binding NoMods}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="6">
+                <TextBlock Classes="h2" HorizontalAlignment="Center" Text="{Binding T[mods.empty]}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center" Text="{Binding T[mods.emptyText]}" />
+              </StackPanel>
+              <TextBlock Classes="muted" IsVisible="{Binding NoMatch}" VerticalAlignment="Center" HorizontalAlignment="Center" Text="{Binding T[mods.noMatch]}" />
+              <Border Classes="list" VerticalAlignment="Top" IsVisible="{Binding Rows.Count}">
+                <ScrollViewer>
+                  <ItemsControl x:Name="ModList" ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="a:ModRow">
+                        <Border Classes="row">
+                          <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+                            <StackPanel Spacing="3" VerticalAlignment="Center">
+                              <StackPanel Orientation="Horizontal" Spacing="10" Opacity="{Binding Fade}">
+                                <TextBlock Classes="h2" Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                                <TextBlock Classes="muted" VerticalAlignment="Bottom" FontSize="13" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" MaxWidth="240" />
+                              </StackPanel>
+                              <ItemsControl ItemsSource="{Binding Issues}" IsVisible="{Binding Issues.Count}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="a:IssueRow">
+                                    <TextBlock Classes="muted" Classes.Error="{Binding IsError}" Classes.Warning="{Binding IsWarning}" FontSize="13" TextWrapping="Wrap" Text="{Binding Text}" />
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" IsVisible="{Binding HasUpdate}">
+                              <TextBlock Classes="muted" FontSize="13" VerticalAlignment="Center" Text="{Binding UpdateText}" MaxWidth="180" TextTrimming="CharacterEllipsis" />
+                              <Button Classes="primary" VerticalAlignment="Center" Command="{Binding GetUpdateCommand}" Content="{Binding T[mods.update]}" AutomationProperties.Name="{Binding UpdateLabel}" />
+                            </StackPanel>
+                            <Button Grid.Column="2" Classes="quiet danger" VerticalAlignment="Center" Command="{Binding RemoveCommand}" Content="{Binding T[mods.remove]}" AutomationProperties.Name="{Binding RemoveLabel}" />
+                            <ToggleSwitch Grid.Column="3" VerticalAlignment="Center" OnContent="" OffContent="" MinWidth="0" IsChecked="{Binding Enabled, Mode=OneWay}" Command="{Binding ToggleCommand}" AutomationProperties.Name="{Binding ToggleLabel}" />
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </Border>
+            </Panel>
+          </DockPanel>
+
+          <!-- Hitta moddar -->
+          <DockPanel IsVisible="{Binding OnBrowse}">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" Margin="0,0,0,12">
+              <TextBox x:Name="BrowseBox" PlaceholderText="{Binding T[browse.search]}" Text="{Binding BrowseText}" AutomationProperties.Name="{Binding T[browse.search]}">
+                <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding FindCommand}" /></TextBox.KeyBindings>
+              </TextBox>
+              <Button Grid.Column="1" Classes="primary" Command="{Binding FindCommand}" Content="{Binding T[browse.find]}" />
+              <ComboBox Grid.Column="2" Width="190" SelectedIndex="{Binding BrowseSort}" AutomationProperties.Name="{Binding T[browse.sort]}">
+                <ComboBoxItem Content="{Binding T[browse.popular]}" /><ComboBoxItem Content="{Binding T[browse.updated]}" /><ComboBoxItem Content="{Binding T[browse.newest]}" />
+              </ComboBox>
+            </Grid>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+              <ProgressBar DockPanel.Dock="Right" Width="120" IsIndeterminate="{Binding Searching}" IsVisible="{Binding Searching}" />
+              <TextBlock Classes="muted" Text="{Binding BrowseCount}" />
+            </DockPanel>
+            <Panel>
+              <TextBlock Classes="muted" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding NoResults}" Text="{Binding T[browse.none]}" />
+              <Border Classes="list" VerticalAlignment="Top" IsVisible="{Binding Results.Count}">
+                <ScrollViewer><StackPanel>
+                  <ItemsControl ItemsSource="{Binding Results}"><ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="a:BrowseRow">
+                      <Border Classes="row"><Grid ColumnDefinitions="120,*,Auto" ColumnSpacing="16">
+                        <Border Width="120" Height="68" CornerRadius="5" ClipToBounds="True" Background="{DynamicResource Line}" VerticalAlignment="Top"><Image Source="{Binding Image}" Stretch="UniformToFill" /></Border>
+                        <StackPanel Grid.Column="1" Spacing="3">
+                          <TextBlock Classes="h2" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="muted" FontSize="13" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock FontSize="13" Text="{Binding Summary}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
+                          <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding InstallCommand}" Content="{Binding T[browse.install]}" IsVisible="{Binding CanInstall}" AutomationProperties.Name="{Binding InstallLabel}" />
+                          <TextBlock Classes="muted" HorizontalAlignment="Center" Text="{Binding T[browse.installed]}" IsVisible="{Binding Installed}" />
+                          <Button Classes="quiet" Command="{Binding OpenPageCommand}" Content="{Binding T[browse.page]}" AutomationProperties.Name="{Binding PageLabel}" />
+                        </StackPanel>
+                      </Grid></Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate></ItemsControl>
+                  <Button Margin="18,14" HorizontalAlignment="Center" Command="{Binding MoreCommand}" Content="{Binding T[browse.more]}" IsVisible="{Binding HasMore}" />
+                </StackPanel></ScrollViewer>
+              </Border>
+            </Panel>
+          </DockPanel>
+
+          <!-- Nexus -->
+          <ScrollViewer IsVisible="{Binding OnNexus}">
+            <StackPanel Spacing="14">
+              <TextBlock Classes="h1" Text="{Binding T[nexus.title]}" />
+              <StackPanel IsVisible="{Binding LoggedOut}" Spacing="12">
+                <TextBlock Classes="muted body" Text="{Binding T[nexus.loginText]}" />
+                <TextBox Width="420" HorizontalAlignment="Left" PasswordChar="•" PlaceholderText="{Binding T[nexus.key]}" Text="{Binding ApiKey}" AutomationProperties.Name="{Binding T[nexus.key]}" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="primary" Command="{Binding LoginCommand}" Content="{Binding T[nexus.login]}" />
+                  <Button Command="{Binding OpenApiPageCommand}" Content="{Binding T[nexus.getKey]}" />
+                </StackPanel>
+              </StackPanel>
+              <StackPanel IsVisible="{Binding LoggedIn}" Spacing="12">
+                <TextBlock Classes="muted" Text="{Binding UserText}" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Command="{Binding LogoutCommand}" Content="{Binding T[nexus.logout]}" />
+                </StackPanel>
+              </StackPanel>
+              <TextBlock Classes="h2" Margin="0,12,0,0" Text="{Binding T[nexus.links]}" />
+              <TextBlock Classes="muted body" Text="{Binding T[nexus.linksText]}" />
+              <ToggleSwitch OnContent="" OffContent="" IsChecked="{Binding LinksHere, Mode=OneWay}" Command="{Binding ToggleLinksCommand}" AutomationProperties.Name="{Binding T[nexus.links]}" />
+              <StackPanel IsVisible="{Binding Downloads.Count}" Spacing="8">
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Classes="quiet" Command="{Binding CancelDownloadsCommand}" Content="{Binding T[cancel]}" />
+                  <TextBlock Classes="h2" Text="{Binding T[nexus.downloads]}" />
+                </DockPanel>
+                <Border Classes="list"><ItemsControl ItemsSource="{Binding Downloads}"><ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="a:DownloadRow"><Border Classes="row"><StackPanel Spacing="8">
+                    <DockPanel><TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding Status}" /><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DockPanel>
+                    <ProgressBar Maximum="1" Value="{Binding Progress}" />
+                  </StackPanel></Border></DataTemplate>
+                </ItemsControl.ItemTemplate></ItemsControl></Border>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- Laddare -->
+          <ScrollViewer IsVisible="{Binding OnLoader}">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="h1" Text="{Binding T[loader.title]}" />
+              <TextBlock x:Name="LoaderState" Classes="h2" Text="{Binding LoaderText}" />
+              <TextBlock Classes="muted" Text="{Binding LoaderHint}" IsVisible="{Binding LoaderHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="primary" Command="{Binding InstallLoaderCommand}" Content="{Binding InstallLabel}" IsVisible="{Binding CanInstallLoader}" />
+                <Button Command="{Binding CheckLoaderCommand}" Content="{Binding T[loader.check]}" />
+                <Button Command="{Binding RestoreLoaderCommand}" Content="{Binding T[loader.restore]}" IsVisible="{Binding HasBackup}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding LoaderInstalled}">
+                <Button Command="{Binding DisableAllCommand}" Content="{Binding T[loader.disableAll]}" />
+                <Button Classes="quiet danger" Command="{Binding RemoveLoaderCommand}" Content="{Binding T[loader.remove]}" />
+              </StackPanel>
+              <TextBlock Classes="h2" Margin="0,18,0,0" Text="{Binding T[game.title]}" />
+              <TextBlock Classes="muted body" Text="{Binding GameText}" />
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- Logg -->
+          <DockPanel IsVisible="{Binding OnLog}">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+              <Button DockPanel.Dock="Right" Margin="8,0,0,0" Command="{Binding RefreshCommand}" Content="{Binding T[refresh]}" />
+              <Button DockPanel.Dock="Right" Command="{Binding OpenModsCommand}" Content="{Binding T[open]}" />
+              <TextBlock Classes="h1" Text="{Binding T[log.title]}" />
+            </DockPanel>
+            <TextBox IsReadOnly="True" AcceptsReturn="True" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12.5" PlaceholderText="{Binding T[log.empty]}" Text="{Binding LogText, Mode=OneWay}" />
+          </DockPanel>
+
+          <!-- Inställningar -->
+          <ScrollViewer IsVisible="{Binding OnSettings}">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="h1" Text="{Binding T[nav.settings]}" />
+              <TextBlock Classes="h2" Text="{Binding T[settings.game]}" />
+              <TextBlock Classes="muted body" Text="{Binding GameFolder}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Command="{Binding ChooseGameCommand}" Content="{Binding T[settings.change]}" />
+                <Button Command="{Binding OpenModsCommand}" Content="{Binding T[open]}" />
+              </StackPanel>
+              <TextBlock Classes="h2" Margin="0,14,0,0" Text="{Binding T[auto.title]}" />
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" IsVisible="{Binding HasNexus}">
+                <StackPanel Grid.Column="1" Spacing="2"><TextBlock Text="{Binding T[auto.install]}" /><TextBlock Classes="muted body" FontSize="13" Text="{Binding T[auto.installText]}" /></StackPanel>
+                <ToggleSwitch VerticalAlignment="Center" OnContent="" OffContent="" IsChecked="{Binding AutoInstall}" AutomationProperties.Name="{Binding T[auto.install]}" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                <StackPanel Grid.Column="1" Spacing="2"><TextBlock Text="{Binding T[auto.update]}" /><TextBlock Classes="muted body" FontSize="13" Text="{Binding T[auto.updateText]}" /></StackPanel>
+                <ToggleSwitch VerticalAlignment="Center" OnContent="" OffContent="" IsChecked="{Binding AutoUpdate}" AutomationProperties.Name="{Binding T[auto.update]}" />
+              </Grid>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14" IsVisible="{Binding CanUpdateApp}">
+                <StackPanel Grid.Column="1" Spacing="2"><TextBlock Text="{Binding T[auto.app]}" /><TextBlock Classes="muted body" FontSize="13" Text="{Binding T[auto.appText]}" /></StackPanel>
+                <ToggleSwitch VerticalAlignment="Center" OnContent="" OffContent="" IsChecked="{Binding AutoUpdateApp}" AutomationProperties.Name="{Binding T[auto.app]}" />
+              </Grid>
+              <StackPanel IsVisible="{Binding CanUpdateApp}" Spacing="10" Margin="0,14,0,0">
+                <TextBlock Classes="h2" Text="{Binding T[update.title]}" />
+                <StackPanel IsVisible="{Binding NeedsUpdateKey}" Spacing="10">
+                  <TextBlock Classes="muted body" Text="{Binding T[update.keyText]}" />
+                  <TextBox Width="420" HorizontalAlignment="Left" PasswordChar="•" PlaceholderText="{Binding T[update.key]}" Text="{Binding UpdateKey}" AutomationProperties.Name="{Binding T[update.key]}" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="primary" Command="{Binding SaveUpdateKeyCommand}" Content="{Binding T[update.saveKey]}" />
+                    <Button Command="{Binding OpenKeyPageCommand}" Content="{Binding T[update.getKey]}" />
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding CanCheckApp}" Orientation="Horizontal" Spacing="8">
+                  <Button Command="{Binding CheckAppCommand}" Content="{Binding T[update.check]}" />
+                  <Button Classes="quiet" IsVisible="{Binding HasUpdateKey}" Command="{Binding RemoveUpdateKeyCommand}" Content="{Binding T[update.removeKey]}" />
+                </StackPanel>
+              </StackPanel>
+              <TextBlock Classes="h2" Margin="0,14,0,0" Text="{Binding T[settings.language]}" />
+              <ComboBox Width="200" ItemsSource="{Binding Languages}" SelectedIndex="{Binding LanguageIndex}" AutomationProperties.Name="{Binding T[settings.language]}" />
+              <TextBlock Classes="muted body" Margin="0,18,0,0" Text="{Binding About}" />
+              <Button Classes="quiet" Command="{Binding OpenLicensesCommand}" Content="{Binding T[settings.licenses]}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Panel>
+      </DockPanel>
+    </Grid>
+
+    <Border IsVisible="{Binding Dragging}" IsHitTestVisible="False" Background="#D01C1A17" BorderBrush="{DynamicResource Signal}" BorderThickness="3">
+      <TextBlock Classes="h1" Foreground="#F3EFE8" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding T[mods.drop]}" />
+    </Border>
+
+    <Border IsVisible="{Binding Dialog, Converter={x:Static ObjectConverters.IsNotNull}}" Background="#A0000000">
+      <Border Background="{DynamicResource Raised}" CornerRadius="10" Padding="26,22" MaxWidth="500" MaxHeight="440" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <ContentControl x:Name="DialogHost" Content="{Binding Dialog}" KeyboardNavigation.TabNavigation="Cycle">
+          <ContentControl.ContentTemplate>
+            <DataTemplate x:DataType="a:Dialog">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Top" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Title}" Margin="0,0,0,12" />
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,20,0,0">
+                  <Button x:Name="DialogCancel" IsCancel="True" Command="{Binding DismissCommand}" Content="{Binding Cancel}" />
+                  <Button x:Name="DialogOk" Classes="primary" Command="{Binding AcceptCommand}" Content="{Binding Ok}" />
+                </StackPanel>
+                <CheckBox DockPanel.Dock="Bottom" Margin="0,12,0,0" IsVisible="{Binding Check, Converter={x:Static ObjectConverters.IsNotNull}}" IsChecked="{Binding Checked}" Content="{Binding Check}" />
+                <ScrollViewer><TextBlock TextWrapping="Wrap" LineHeight="21" Text="{Binding Body}" /></ScrollViewer>
+              </DockPanel>
+            </DataTemplate>
+          </ContentControl.ContentTemplate>
+        </ContentControl>
+      </Border>
+    </Border>
+  </Panel>
+</Window>

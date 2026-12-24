@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <!-- Singelkälla för version. APP_VERSION i .env är bara override vid paketering. -->
+    <Version>0.4.3</Version>
+    <Product>Dirt Town Mod Manager</Product>
+    <Company>acidflash</Company>
+    <Copyright>Copyright (c) 2026 acidflash. MIT License.</Copyright>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,51 @@
+x-sdk: &sdk
+  image: dirttownmod-sdk
+  build: { context: docker, dockerfile: sdk.Dockerfile }
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  volumes: [".:/src"]
+  environment: &sdk-env
+    HOME: /tmp
+    DOTNET_CLI_HOME: /tmp
+    NUGET_PACKAGES: /src/.cache/nuget
+    APP_VERSION: ${APP_VERSION:-}
+    UPDATE_URL: ${UPDATE_URL:-}
+    OUT: ${OUT:-}
+    SIGN_TEMPLATE: ${SIGN_TEMPLATE:-}
+
+services:
+  test:
+    <<: *sdk
+    command: dotnet run --project tests/ModManager.Tests
+  package:
+    <<: *sdk
+    command: docker/package.sh full
+  package-no-nexus:
+    <<: *sdk
+    environment: { <<: *sdk-env, UPDATE_URL: "${PUBLIC_UPDATE_URL:-}" }
+    command: docker/package.sh no-nexus
+  wine:
+    image: dirttownmod-wine
+    build: { context: docker, dockerfile: wine.Dockerfile }
+    volumes: [".:/src"]
+    command: docker/wine-smoke.sh
+  # Hela testsviten som Windows-program i Wine, inklusive Papperskorg, DPAPI och registret.
+  wine-build-tests:
+    <<: *sdk
+    command: dotnet publish tests/ModManager.Tests -c Release -r win-x64 --self-contained -o dist/wintests
+  wine-test:
+    image: dirttownmod-wine
+    build: { context: docker, dockerfile: wine.Dockerfile }
+    depends_on:
+      wine-build-tests: { condition: service_completed_successfully }
+    volumes: [".:/src"]
+    init: true
+    environment: { WINEDLLOVERRIDES: "mshtml=", LANG: C.UTF-8 }
+    command: xvfb-run -a wine dist/wintests/ModManager.Tests.exe
+  # Självuppdateringen på riktigt. Bygg först dist/upd-old och dist/upd-new enligt README, kör sedan: docker compose run --rm wine-update
+  wine-update:
+    image: dirttownmod-wine
+    build: { context: docker, dockerfile: wine.Dockerfile }
+    volumes: [".:/src"]
+    init: true
+    environment: { WINEDLLOVERRIDES: "mshtml=", LANG: C.UTF-8 }
+    command: docker/wine-update.sh

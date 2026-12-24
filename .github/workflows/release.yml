@@ -1,0 +1,36 @@
+name: Release
+
+# Byggs direkt från taggad källkod, så att filerna går att spåra till en commit.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.repository == 'acidflash/dirttown-mod-manager'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kontrollera att taggen är versionen
+        run: test "$GITHUB_REF_NAME" = "v$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' Directory.Build.props)"
+      - name: Skapa .env
+        run: sed "s/^HOST_UID=.*/HOST_UID=$(id -u)/; s/^HOST_GID=.*/HOST_GID=$(id -g)/" .env.example > .env
+      - name: Tester i Linux
+        run: docker compose run --rm test
+      - name: Tester i Wine
+        run: docker compose run --rm wine-test
+      - name: Bygg
+        run: docker compose run --rm package-no-nexus
+      - name: Installera och starta i Wine
+        run: docker compose run --rm wine docker/wine-smoke.sh dist/no-nexus/release/DirtTownModManager-win-Setup.exe
+      - name: Publicera
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist/no-nexus/release
+          sha256sum *.exe *.zip *.nupkg > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" * --verify-tag --title "Dirt Town Mod Manager ${GITHUB_REF_NAME#v}" --notes-file "$GITHUB_WORKSPACE/docs/release-notes.md"
