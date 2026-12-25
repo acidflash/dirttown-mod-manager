@@ -1,7 +1,8 @@
 # Code signing policy
 
-Releases are **not signed yet**. We plan to apply to [SignPath Foundation](https://signpath.org/), which offers free code
-signing to open source projects. Until then, compare your download with `SHA256SUMS.txt` in the release.
+Releases are **not signed**, so Windows SmartScreen may show a warning. Free code signing for open source projects requires
+an established project, and this one is still new. Download only from this repository's releases, and compare the file with
+`SHA256SUMS.txt` in the release.
 
 ## Roles
 
