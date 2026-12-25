@@ -34,6 +34,7 @@ first if you want them gone.
 ## More
 
 - [Code signing policy and privacy](CODE_SIGNING.md)
+- [Security policy](SECURITY.md)
 - [Build from source](BUILDING.md)
 - [MIT License](LICENSE) and [third-party licences](THIRD-PARTY.md)
 
